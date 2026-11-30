@@ -17,7 +17,10 @@ public class QuotePublisher {
 
     public void publish(Quote quote) {
 
-        quoteLagTracker.published(quote);
+        if(!quoteLagTracker.published(quote)) {
+            return;
+        }
+
         messagingTemplate.convertAndSend(QUOTE_TOPIC_PREFIX + quote.symbol(), quote);
     }
 }

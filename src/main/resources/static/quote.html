@@ -15,7 +15,7 @@
 <body>
 <div>종목 <input id="symbol" value="035720" size="8"> <button id="subscribe">구독</button> <span id="status">연결 중</span></div>
 <div id="price">-</div>
-<div>sequence <span id="sequence">-</span> · 빠진 개수 <span id="missed">0</span> · 지연 <span id="delay">-</span>ms · 최대 지연 <span id="maxDelay">0</span>ms (<span id="maxDelayAt">-</span>) <button id="resetMax">초기화</button></div>
+<div>회차 <span id="epoch">-</span> · sequence <span id="sequence">-</span> · 빠진 개수 <span id="missed">0</span> · 지연 <span id="delay">-</span>ms · 최대 지연 <span id="maxDelay">0</span>ms (<span id="maxDelayAt">-</span>) <button id="resetMax">초기화</button></div>
 <table><thead><tr><th>sequence</th><th>가격</th><th>시세 시각</th></tr></thead><tbody id="rows"></tbody></table>
 <script src="https://cdn.jsdelivr.net/npm/@stomp/stompjs@7.0.0/bundles/stomp.umd.min.js"></script>
 <script>
@@ -25,6 +25,7 @@
   let lastPrice = null;
   let missed = 0;
   let maxSequence = 0;
+  let currentEpoch = 0;
   let maxDelay = 0;
 
   const client = new StompJs.Client({
@@ -42,6 +43,13 @@
   }
 
   function render(quote) {
+    const epoch = quote.epoch ?? 0;
+    if (epoch < currentEpoch) return;
+    if (epoch > currentEpoch) {
+      currentEpoch = epoch;
+      maxSequence = 0; lastSequence = null; missed = 0;
+      $('epoch').textContent = currentEpoch;
+    }
     maxSequence = Math.max(maxSequence, quote.sequence);
     if (lastSequence !== null && quote.sequence > lastSequence + 1) missed += quote.sequence - lastSequence - 1;
     lastSequence = quote.sequence;
@@ -68,7 +76,7 @@
   $('subscribe').onclick = () => client.connected && subscribe();
   setInterval(() => {
     if (client.connected && maxSequence > 0) {
-      client.publish({ destination: '/app/quotes/ack', body: JSON.stringify({ sequence: maxSequence }) });
+      client.publish({ destination: '/app/quotes/ack', body: JSON.stringify({ epoch: currentEpoch, sequence: maxSequence }) });
     }
   }, 1000);
 
