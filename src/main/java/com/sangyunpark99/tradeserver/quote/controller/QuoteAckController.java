@@ -17,7 +17,8 @@ public class QuoteAckController {
 
     @MessageMapping("/quotes/ack")
     public void ack(QuoteAckRequest request, @Header("simpSessionId") String sessionId) {
-        quoteLagTracker.acked(sessionId, request.sequence());
+        long epoch = request.epoch() == null ? 0 : request.epoch();
+        quoteLagTracker.acked(sessionId, epoch, request.sequence());
         log.info("시세 수신 보고 세션={}, 번호={}, 지연={}ms", sessionId, request.sequence(), quoteLagTracker.lagMillis(sessionId));
     }
 }
