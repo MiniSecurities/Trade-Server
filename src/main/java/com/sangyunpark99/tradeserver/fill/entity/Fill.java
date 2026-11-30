@@ -1,4 +1,4 @@
-package com.sangyunpark99.tradeserver.fill;
+package com.sangyunpark99.tradeserver.fill.entity;
 
 import com.sangyunpark99.tradeserver.common.exception.ErrorCode;
 import com.sangyunpark99.tradeserver.common.exception.TradeException;

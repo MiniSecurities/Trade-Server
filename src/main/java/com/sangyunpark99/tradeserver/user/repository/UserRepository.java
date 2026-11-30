@@ -1,6 +1,6 @@
 package com.sangyunpark99.tradeserver.user.repository;
 
-import com.sangyunpark99.tradeserver.user.User;
+import com.sangyunpark99.tradeserver.user.entity.User;
 import org.springframework.data.jpa.repository.JpaRepository;
 
 import java.util.Optional;

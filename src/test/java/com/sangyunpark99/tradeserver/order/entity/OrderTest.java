@@ -1,6 +1,6 @@
-package com.sangyunpark99.tradeserver.order;
+package com.sangyunpark99.tradeserver.order.entity;
 
-import com.sangyunpark99.tradeserver.account.Account;
+import com.sangyunpark99.tradeserver.account.entity.Account;
 import com.sangyunpark99.tradeserver.common.exception.ErrorCode;
 import com.sangyunpark99.tradeserver.common.exception.TradeException;
 import com.sangyunpark99.tradeserver.order.entity.Order;

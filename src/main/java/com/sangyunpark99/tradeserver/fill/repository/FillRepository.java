@@ -1,6 +1,6 @@
 package com.sangyunpark99.tradeserver.fill.repository;
 
-import com.sangyunpark99.tradeserver.fill.Fill;
+import com.sangyunpark99.tradeserver.fill.entity.Fill;
 import com.sangyunpark99.tradeserver.fill.controller.dto.MyFillResponse;
 import org.springframework.data.domain.Limit;
 import org.springframework.data.jpa.repository.JpaRepository;

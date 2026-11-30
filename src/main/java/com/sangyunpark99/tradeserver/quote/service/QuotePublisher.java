@@ -1,6 +1,6 @@
 package com.sangyunpark99.tradeserver.quote.service;
 
-import com.sangyunpark99.tradeserver.quote.QuoteLagTracker;
+import com.sangyunpark99.tradeserver.quote.tracking.QuoteLagTracker;
 import com.sangyunpark99.tradeserver.quote.dto.Quote;
 import lombok.RequiredArgsConstructor;
 import org.springframework.messaging.simp.SimpMessagingTemplate;

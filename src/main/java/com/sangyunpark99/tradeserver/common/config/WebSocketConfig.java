@@ -1,6 +1,6 @@
 package com.sangyunpark99.tradeserver.common.config;
 
-import com.sangyunpark99.tradeserver.quote.QuoteSessionRegistry;
+import com.sangyunpark99.tradeserver.quote.session.QuoteSessionRegistry;
 import jakarta.websocket.Session;
 import lombok.RequiredArgsConstructor;
 import org.springframework.context.annotation.Bean;

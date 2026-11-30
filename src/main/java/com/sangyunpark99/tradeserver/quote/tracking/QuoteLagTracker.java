@@ -1,4 +1,4 @@
-package com.sangyunpark99.tradeserver.quote;
+package com.sangyunpark99.tradeserver.quote.tracking;
 
 import com.sangyunpark99.tradeserver.quote.dto.Quote;
 import org.springframework.stereotype.Component;

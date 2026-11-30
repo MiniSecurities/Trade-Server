@@ -1,11 +1,11 @@
 package com.sangyunpark99.tradeserver.account.service;
 
-import com.sangyunpark99.tradeserver.account.Account;
+import com.sangyunpark99.tradeserver.account.entity.Account;
 import com.sangyunpark99.tradeserver.account.controller.dto.DepositAccountResponse;
 import com.sangyunpark99.tradeserver.account.repository.AccountRepository;
 import com.sangyunpark99.tradeserver.common.exception.ErrorCode;
 import com.sangyunpark99.tradeserver.common.exception.TradeException;
-import com.sangyunpark99.tradeserver.user.User;
+import com.sangyunpark99.tradeserver.user.entity.User;
 import com.sangyunpark99.tradeserver.user.repository.UserRepository;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.DisplayName;

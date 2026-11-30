@@ -1,6 +1,6 @@
 package com.sangyunpark99.tradeserver.notification.service;
 
-import com.sangyunpark99.tradeserver.notification.FillAppliedEvent;
+import com.sangyunpark99.tradeserver.fill.event.FillAppliedEvent;
 import com.sangyunpark99.tradeserver.notification.FillNotification;
 import com.sangyunpark99.tradeserver.notification.repository.EmitterRepository;
 import org.junit.jupiter.api.DisplayName;

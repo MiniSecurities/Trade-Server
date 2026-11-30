@@ -6,7 +6,7 @@ import com.sangyunpark99.tradeserver.order.controller.dto.OrderDetailResponse;
 import com.sangyunpark99.tradeserver.order.controller.dto.PlaceOrderRequest;
 import com.sangyunpark99.tradeserver.order.controller.dto.PlaceOrderResponse;
 import com.sangyunpark99.tradeserver.order.facade.OrderFacade;
-import com.sangyunpark99.tradeserver.order.service.OrderService;
+import com.sangyunpark99.tradeserver.order.service.OrderQueryService;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
@@ -22,7 +22,7 @@ import org.springframework.web.bind.annotation.RestController;
 public class OrderController {
 
    private final OrderFacade orderFacade;
-   private final OrderService orderService;
+   private final OrderQueryService orderQueryService;
 
    @PostMapping("/api/orders")
    public ResponseEntity<PlaceOrderResponse> placeOrder(@Validated @RequestBody PlaceOrderRequest request) {
@@ -40,6 +40,6 @@ public class OrderController {
    @GetMapping("/api/orders/{orderId}")
    public ResponseEntity<OrderDetailResponse> getOrder(@PathVariable long orderId) {
        long userId = UserContext.get();
-       return ResponseEntity.ok(orderService.getOrder(userId, orderId));
+       return ResponseEntity.ok(OrderDetailResponse.from(orderQueryService.getOrder(userId, orderId)));
    }
 }
