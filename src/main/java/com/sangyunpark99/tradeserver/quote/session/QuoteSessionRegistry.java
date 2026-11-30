@@ -1,4 +1,4 @@
-package com.sangyunpark99.tradeserver.quote;
+package com.sangyunpark99.tradeserver.quote.session;
 
 import org.springframework.stereotype.Component;
 import org.springframework.web.socket.WebSocketSession;

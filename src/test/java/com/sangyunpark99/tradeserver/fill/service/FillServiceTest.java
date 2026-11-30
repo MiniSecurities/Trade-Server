@@ -1,8 +1,8 @@
 package com.sangyunpark99.tradeserver.fill.service;
 
-import com.sangyunpark99.tradeserver.account.Account;
+import com.sangyunpark99.tradeserver.account.entity.Account;
 import com.sangyunpark99.tradeserver.account.repository.AccountRepository;
-import com.sangyunpark99.tradeserver.fill.Fill;
+import com.sangyunpark99.tradeserver.fill.entity.Fill;
 import com.sangyunpark99.tradeserver.fill.controller.dto.MyFillResponse;
 import com.sangyunpark99.tradeserver.fill.repository.FillRepository;
 import com.sangyunpark99.tradeserver.order.repository.OrderRepository;

@@ -1,9 +1,9 @@
 package com.sangyunpark99.tradeserver.account.controller;
 
-import com.sangyunpark99.tradeserver.account.Account;
+import com.sangyunpark99.tradeserver.account.entity.Account;
 import com.sangyunpark99.tradeserver.account.repository.AccountRepository;
 import com.sangyunpark99.tradeserver.auth.jwt.JwtProvider;
-import com.sangyunpark99.tradeserver.user.User;
+import com.sangyunpark99.tradeserver.user.entity.User;
 import com.sangyunpark99.tradeserver.user.repository.UserRepository;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.DisplayName;

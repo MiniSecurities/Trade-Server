@@ -1,12 +1,12 @@
 package com.sangyunpark99.tradeserver.account.facade;
 
-import com.sangyunpark99.tradeserver.account.Account;
+import com.sangyunpark99.tradeserver.account.entity.Account;
 import com.sangyunpark99.tradeserver.account.repository.AccountRepository;
 import com.sangyunpark99.tradeserver.account.service.AccountService;
 import com.sangyunpark99.tradeserver.fill.repository.FillRepository;
 import com.sangyunpark99.tradeserver.order.facade.OrderFacade;
 import com.sangyunpark99.tradeserver.order.repository.OrderRepository;
-import com.sangyunpark99.tradeserver.user.User;
+import com.sangyunpark99.tradeserver.user.entity.User;
 import com.sangyunpark99.tradeserver.user.repository.UserRepository;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.DisplayName;

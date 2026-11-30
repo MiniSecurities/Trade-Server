@@ -1,6 +1,6 @@
 package com.sangyunpark99.tradeserver.quote.controller;
 
-import com.sangyunpark99.tradeserver.quote.QuoteLagTracker;
+import com.sangyunpark99.tradeserver.quote.tracking.QuoteLagTracker;
 import com.sangyunpark99.tradeserver.quote.dto.QuoteAckRequest;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;

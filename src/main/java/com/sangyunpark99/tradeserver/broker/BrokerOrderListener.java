@@ -1,5 +1,6 @@
 package com.sangyunpark99.tradeserver.broker;
 
+import com.sangyunpark99.tradeserver.order.event.OrderPlacedEvent;
 import lombok.RequiredArgsConstructor;
 import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
 import org.springframework.core.task.TaskExecutor;

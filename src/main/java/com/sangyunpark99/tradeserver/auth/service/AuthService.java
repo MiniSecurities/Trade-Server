@@ -4,7 +4,7 @@ import com.sangyunpark99.tradeserver.auth.jwt.JwtProvider;
 import com.sangyunpark99.tradeserver.auth.controller.dto.LoginResponse;
 import com.sangyunpark99.tradeserver.common.exception.ErrorCode;
 import com.sangyunpark99.tradeserver.common.exception.TradeException;
-import com.sangyunpark99.tradeserver.user.User;
+import com.sangyunpark99.tradeserver.user.entity.User;
 import com.sangyunpark99.tradeserver.user.repository.UserRepository;
 import lombok.RequiredArgsConstructor;
 import org.springframework.dao.DataIntegrityViolationException;

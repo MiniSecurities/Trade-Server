@@ -1,6 +1,6 @@
 package com.sangyunpark99.tradeserver.broker;
 
-import com.sangyunpark99.tradeserver.account.Account;
+import com.sangyunpark99.tradeserver.account.entity.Account;
 import com.sangyunpark99.tradeserver.account.repository.AccountRepository;
 import com.sangyunpark99.tradeserver.order.entity.OrderStatus;
 import com.sangyunpark99.tradeserver.order.repository.OrderRepository;
