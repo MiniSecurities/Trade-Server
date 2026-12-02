@@ -50,6 +50,10 @@ public class OrderService {
 
         if (order.isBuy()) {
             account.reserve(order.getOrderAmount());
+        } else {
+            Holding holding = holdingRepository.findByAccountIdAndSymbol(accountId, symbol)
+                    .orElseThrow(() -> new TradeException(ErrorCode.INSUFFICIENT_HOLDING));
+            holding.reserve(quantity);
         }
 
         Long orderId = orderRepository.save(order).getId();
