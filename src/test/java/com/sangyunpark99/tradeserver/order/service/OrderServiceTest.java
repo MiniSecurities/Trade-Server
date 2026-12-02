@@ -2,6 +2,8 @@ package com.sangyunpark99.tradeserver.order.service;
 
 import java.util.UUID;
 import com.sangyunpark99.tradeserver.fill.repository.FillRepository;
+import com.sangyunpark99.tradeserver.holding.entity.Holding;
+import com.sangyunpark99.tradeserver.holding.repository.HoldingRepository;
 import com.sangyunpark99.tradeserver.account.entity.Account;
 import com.sangyunpark99.tradeserver.account.repository.AccountRepository;
 import com.sangyunpark99.tradeserver.common.exception.ErrorCode;
@@ -37,9 +39,13 @@ class OrderServiceTest {
     @Autowired
     private FillRepository fillRepository;
 
+    @Autowired
+    private HoldingRepository holdingRepository;
+
     @AfterEach
     void tearDown() {
         fillRepository.deleteAll();
+        holdingRepository.deleteAll();
         orderRepository.deleteAll();
         accountRepository.deleteAll();
     }
@@ -549,6 +555,40 @@ class OrderServiceTest {
 
             Account account = accountRepository.findById(accountId).orElseThrow();
             assertThat(account.getBalance()).isEqualByComparingTo("10000");
+        }
+    }
+
+    @Nested
+    @DisplayName("매수 체결과 보유 주식")
+    class BuyFillHolding {
+
+        @Test
+        @DisplayName("처음 사는 종목이면 보유가 새로 생기고, 다음 체결은 같은 보유에 더해진다")
+        void createsThenIncreasesHolding() {
+            Long accountId = createAccount("10000");
+            Long orderId = orderService.placeOrder(1L, accountId, "035720", 10, new BigDecimal("200"));
+
+            orderService.applyFill(fillId(), orderId, 4, new BigDecimal("200"));
+            orderService.applyFill(fillId(), orderId, 6, new BigDecimal("200"));
+
+            Holding holding = holdingRepository.findByAccountIdAndSymbol(accountId, "035720").orElseThrow();
+            assertThat(holding.getQuantity()).isEqualTo(10);
+            assertThat(holding.getReservedQuantity()).isZero();
+            assertThat(holdingRepository.count()).isEqualTo(1);
+        }
+
+        @Test
+        @DisplayName("같은 체결 ID가 다시 오면 보유도 한 번만 늘어난다")
+        void duplicateFillDoesNotIncreaseTwice() {
+            Long accountId = createAccount("10000");
+            Long orderId = orderService.placeOrder(1L, accountId, "035720", 10, new BigDecimal("200"));
+            String fillId = fillId();
+
+            orderService.applyFill(fillId, orderId, 4, new BigDecimal("200"));
+            orderService.applyFill(fillId, orderId, 4, new BigDecimal("200"));
+
+            Holding holding = holdingRepository.findByAccountIdAndSymbol(accountId, "035720").orElseThrow();
+            assertThat(holding.getQuantity()).isEqualTo(4);
         }
     }
 }
