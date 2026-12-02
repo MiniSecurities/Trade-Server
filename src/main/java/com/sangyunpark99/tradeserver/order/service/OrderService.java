@@ -9,6 +9,7 @@ import com.sangyunpark99.tradeserver.fill.entity.Fill;
 import com.sangyunpark99.tradeserver.fill.repository.FillRepository;
 import com.sangyunpark99.tradeserver.fill.event.FillAppliedEvent;
 import com.sangyunpark99.tradeserver.order.entity.Order;
+import com.sangyunpark99.tradeserver.order.entity.OrderSide;
 import com.sangyunpark99.tradeserver.order.repository.OrderRepository;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
@@ -30,6 +31,11 @@ public class OrderService {
 
     @Transactional
     public Long placeOrder(long userId, long accountId, String symbol, long quantity, BigDecimal limitPrice) {
+        return placeOrder(userId, accountId, symbol, quantity, limitPrice, OrderSide.BUY);
+    }
+
+    @Transactional
+    public Long placeOrder(long userId, long accountId, String symbol, long quantity, BigDecimal limitPrice, OrderSide side) {
 
         Account account = accountRepository.findById(accountId).orElseThrow(() -> new TradeException(ErrorCode.NOT_FOUND_ACCOUNT));
 
@@ -37,10 +43,11 @@ public class OrderService {
             throw new TradeException(ErrorCode.NOT_FOUND_ACCOUNT);
         }
 
-        Order order = new Order(accountId, symbol, quantity, limitPrice);
+        Order order = new Order(accountId, symbol, quantity, limitPrice, side);
 
-        BigDecimal orderAmount = order.getOrderAmount();
-        account.reserve(orderAmount);
+        if (order.isBuy()) {
+            account.reserve(order.getOrderAmount());
+        }
 
         Long orderId = orderRepository.save(order).getId();
         applicationEventPublisher.publishEvent(new OrderPlacedEvent(orderId));
@@ -64,10 +71,16 @@ public class OrderService {
         Account account = accountRepository.findById(order.getAccountId()).orElseThrow(() -> new TradeException(ErrorCode.FILL_ACCOUNT_NOT_FOUND));
 
         order.applyFill(fillQuantity, fillPrice);
-        account.applyFill(fillPrice.multiply(BigDecimal.valueOf(fillQuantity)));
+        BigDecimal fillAmount = fillPrice.multiply(BigDecimal.valueOf(fillQuantity));
 
-        if(order.isCompleted() && order.getRemainingAmount().compareTo(BigDecimal.ZERO) > 0) {
-            account.release(order.getRemainingAmount());
+        if (order.isBuy()) {
+            account.applyFill(fillAmount);
+
+            if(order.isCompleted() && order.getRemainingAmount().compareTo(BigDecimal.ZERO) > 0) {
+                account.release(order.getRemainingAmount());
+            }
+        } else {
+            account.deposit(fillAmount);
         }
 
         applicationEventPublisher.publishEvent(new FillAppliedEvent(account.getUserId(), fillId, orderId, order.getSymbol(), fillQuantity, fillPrice, fill.getCreatedAt()));
@@ -79,7 +92,10 @@ public class OrderService {
         Account account = accountRepository.findById(order.getAccountId()).orElseThrow(() -> new TradeException(ErrorCode.FILL_ACCOUNT_NOT_FOUND));
 
         order.reject();
-        account.release(order.getRemainingAmount());
+
+        if (order.isBuy()) {
+            account.release(order.getRemainingAmount());
+        }
     }
 
     @Transactional

@@ -613,4 +613,15 @@ class OrderTest {
     void newOrderIsBuy() {
         assertThat(order(10, "200").getSide()).isEqualTo(OrderSide.BUY);
     }
+
+    @Test
+    @DisplayName("매도 주문은 지정가보다 비싸게 체결돼도 되고, 싸게 체결되면 FILL_PRICE_BELOW_LIMIT")
+    void sellFillPriceCheck() {
+        Order sell = new Order(1L, "035720", 10, new BigDecimal("200"), OrderSide.SELL);
+
+        sell.applyFill(4, new BigDecimal("210"));
+        assertThat(sell.getFilledQuantity()).isEqualTo(4);
+
+        assertError(() -> sell.applyFill(1, new BigDecimal("199")), ErrorCode.FILL_PRICE_BELOW_LIMIT);
+    }
 }
