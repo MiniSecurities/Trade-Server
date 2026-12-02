@@ -37,6 +37,9 @@ public class Order {
     @Enumerated(EnumType.STRING)
     private OrderStatus orderStatus;
 
+    @Enumerated(EnumType.STRING)
+    private OrderSide side;
+
     public Order(long accountId, String symbol, long quantity, BigDecimal limitPrice) {
         checkSymbol(symbol);
         checkQuantity(quantity);
@@ -48,6 +51,11 @@ public class Order {
         this.limitPrice = limitPrice;
         this.filledAmount = BigDecimal.ZERO;
         this.orderStatus = OrderStatus.PENDING;
+        this.side = OrderSide.BUY;
+    }
+
+    public OrderSide getSide() {
+        return side == null ? OrderSide.BUY : side;
     }
 
     public void applyFill(long fillQuantity, BigDecimal fillPrice) {
