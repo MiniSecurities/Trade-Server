@@ -7,6 +7,7 @@ import com.sangyunpark99.tradeserver.account.repository.AccountRepository;
 import com.sangyunpark99.tradeserver.common.exception.ErrorCode;
 import com.sangyunpark99.tradeserver.common.exception.TradeException;
 import com.sangyunpark99.tradeserver.order.entity.Order;
+import com.sangyunpark99.tradeserver.order.entity.OrderSide;
 import com.sangyunpark99.tradeserver.order.entity.OrderStatus;
 import com.sangyunpark99.tradeserver.order.repository.OrderRepository;
 import org.junit.jupiter.api.AfterEach;
@@ -507,4 +508,47 @@ class OrderServiceTest {
         }
     }
 
+    @Nested
+    @DisplayName("지정가 매도 주문")
+    class PlaceSellOrder {
+
+        @Test
+        @DisplayName("매도 주문은 돈을 묶지 않고 매도로 저장된다")
+        void doesNotReserveMoney() {
+            Long accountId = createAccount("10000");
+
+            Long orderId = orderService.placeOrder(1L, accountId, "035720", 10, new BigDecimal("200"), OrderSide.SELL);
+
+            Account account = accountRepository.findById(accountId).orElseThrow();
+            assertThat(account.getReservedBalance()).isEqualByComparingTo("0");
+            assertThat(orderRepository.findById(orderId).orElseThrow().getSide()).isEqualTo(OrderSide.SELL);
+        }
+
+        @Test
+        @DisplayName("매도 체결이 오면 체결 금액만큼 현금이 늘고 묶인 돈은 그대로다")
+        void sellFillDepositsMoney() {
+            Long accountId = createAccount("10000");
+            Long orderId = orderService.placeOrder(1L, accountId, "035720", 10, new BigDecimal("200"), OrderSide.SELL);
+
+            orderService.applyFill(fillId(), orderId, 4, new BigDecimal("210"));
+
+            Account account = accountRepository.findById(accountId).orElseThrow();
+            assertThat(account.getBalance()).isEqualByComparingTo("10840");
+            assertThat(account.getReservedBalance()).isEqualByComparingTo("0");
+            assertThat(orderRepository.findById(orderId).orElseThrow().getOrderStatus()).isEqualTo(OrderStatus.PARTIALLY_FILLED);
+        }
+
+        @Test
+        @DisplayName("매도 체결가가 지정가보다 낮으면 FILL_PRICE_BELOW_LIMIT로 거절되고 현금은 그대로다")
+        void rejectsSellFillBelowLimit() {
+            Long accountId = createAccount("10000");
+            Long orderId = orderService.placeOrder(1L, accountId, "035720", 10, new BigDecimal("200"), OrderSide.SELL);
+
+            assertTradeException(() -> orderService.applyFill(fillId(), orderId, 4, new BigDecimal("199")),
+                    ErrorCode.FILL_PRICE_BELOW_LIMIT);
+
+            Account account = accountRepository.findById(accountId).orElseThrow();
+            assertThat(account.getBalance()).isEqualByComparingTo("10000");
+        }
+    }
 }
