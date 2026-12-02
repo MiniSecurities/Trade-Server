@@ -2,6 +2,7 @@
 set -e
 
 TRADE=http://localhost:8080
+TRADE_DB="mysql -h 127.0.0.1 -P 3307 -u root -proot trade"
 SUFFIX=$(date +%s)
 
 get() {
@@ -25,6 +26,10 @@ echo "== 3. 계좌 개설"
 SELLER_ACCOUNT=$(curl -s -X POST $TRADE/api/accounts -H "Authorization: Bearer $SELLER_TOKEN" | get accountId)
 BUYER_ACCOUNT=$(curl -s -X POST $TRADE/api/accounts -H "Authorization: Bearer $BUYER_TOKEN" | get accountId)
 echo "매도자 계좌=$SELLER_ACCOUNT 매수자 계좌=$BUYER_ACCOUNT"
+
+echo "== 3-1. 매도자에게 035720 10주 넣기 (주식 입고 API가 없어 DB에 직접)"
+$TRADE_DB -e "INSERT INTO holding (account_id, symbol, quantity, reserved_quantity, version) VALUES ($SELLER_ACCOUNT, '035720', 10, 0, 0);" 2>/dev/null
+echo "매도자 보유 10주"
 
 echo "== 4. 매수자 입금 200만 원"
 curl -s -X POST $TRADE/api/accounts/deposit -H "Authorization: Bearer $BUYER_TOKEN" -H 'Content-Type: application/json' \
@@ -51,4 +56,6 @@ echo "== 8. 체결 내역"
 curl -s $TRADE/api/fills/me -H "Authorization: Bearer $SELLER_TOKEN"; echo
 curl -s $TRADE/api/fills/me -H "Authorization: Bearer $BUYER_TOKEN"; echo
 
-echo "== 9. 계좌 잔고는 DB에서: SELECT id, balance, reserved_balance FROM account WHERE id IN ($SELLER_ACCOUNT, $BUYER_ACCOUNT);"
+echo "== 9. 잔고와 보유 (기대: 매도자 현금 1,000,000 보유 0주 / 매수자 현금 1,000,000 보유 10주)"
+$TRADE_DB -e "SELECT id, balance, reserved_balance FROM account WHERE id IN ($SELLER_ACCOUNT, $BUYER_ACCOUNT);" 2>/dev/null
+$TRADE_DB -e "SELECT account_id, symbol, quantity, reserved_quantity FROM holding WHERE account_id IN ($SELLER_ACCOUNT, $BUYER_ACCOUNT);" 2>/dev/null
