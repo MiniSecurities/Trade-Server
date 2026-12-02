@@ -106,6 +106,10 @@ public class OrderService {
 
         if (order.isBuy()) {
             account.release(order.getRemainingAmount());
+        } else {
+            holdingRepository.findByAccountIdAndSymbol(order.getAccountId(), order.getSymbol())
+                    .orElseThrow(() -> new TradeException(ErrorCode.FILL_HOLDING_NOT_FOUND))
+                    .release(order.getQuantity() - order.getFilledQuantity());
         }
     }
 

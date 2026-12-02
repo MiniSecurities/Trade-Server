@@ -599,6 +599,21 @@ class OrderServiceTest {
         }
 
         @Test
+        @DisplayName("매도 주문이 거절되면 묶인 보유 주식이 풀린다")
+        void rejectReleasesHolding() {
+            Long accountId = createAccount("10000");
+            giveHolding(accountId, "035720", 10);
+            Long orderId = orderService.placeOrder(1L, accountId, "035720", 7, new BigDecimal("200"), OrderSide.SELL);
+
+            orderService.reject(orderId);
+
+            Holding holding = holdingOf(accountId, "035720");
+            assertThat(holding.getQuantity()).isEqualTo(10);
+            assertThat(holding.getReservedQuantity()).isZero();
+            assertThat(orderRepository.findById(orderId).orElseThrow().getOrderStatus()).isEqualTo(OrderStatus.REJECTED);
+        }
+
+        @Test
         @DisplayName("매도 체결가가 지정가보다 낮으면 FILL_PRICE_BELOW_LIMIT로 거절되고 현금은 그대로다")
         void rejectsSellFillBelowLimit() {
             Long accountId = createAccount("10000");
