@@ -30,7 +30,7 @@ public class BrokerOrderSender {
             }
 
             BrokerResult result = brokerClient.sendOrder(new BrokerOrderRequest(
-                    order.getId(), order.getSymbol(), order.getQuantity(), order.getLimitPrice()));
+                    order.getId(), order.getSymbol(), order.getQuantity(), order.getLimitPrice(), order.getSide()));
 
             switch (result) {
                 case ACCEPTED -> orderService.markAccepted(orderId);

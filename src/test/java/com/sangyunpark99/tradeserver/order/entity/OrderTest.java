@@ -607,4 +607,10 @@ class OrderTest {
             assertThat(order.getAveragePrice()).isEqualByComparingTo("100.6667");
         }
     }
+
+    @Test
+    @DisplayName("새 주문은 매수로 저장된다")
+    void newOrderIsBuy() {
+        assertThat(order(10, "200").getSide()).isEqualTo(OrderSide.BUY);
+    }
 }
