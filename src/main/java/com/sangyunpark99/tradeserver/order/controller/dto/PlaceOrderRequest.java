@@ -1,5 +1,6 @@
 package com.sangyunpark99.tradeserver.order.controller.dto;
 
+import com.sangyunpark99.tradeserver.order.entity.OrderSide;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.NotNull;
 import jakarta.validation.constraints.Positive;
@@ -21,6 +22,11 @@ public record PlaceOrderRequest(
 
         @NotNull
         @Positive
-        BigDecimal limitPrice
+        BigDecimal limitPrice,
+
+        OrderSide side
 ) {
+    public OrderSide sideOrBuy() {
+        return side == null ? OrderSide.BUY : side;
+    }
 }

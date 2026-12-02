@@ -27,7 +27,7 @@ public class OrderController {
    @PostMapping("/api/orders")
    public ResponseEntity<PlaceOrderResponse> placeOrder(@Validated @RequestBody PlaceOrderRequest request) {
        long userId = UserContext.get();
-       Long orderId = orderFacade.placeOrder(userId, request.accountId(), request.symbol(), request.quantity(), request.limitPrice());
+       Long orderId = orderFacade.placeOrder(userId, request.accountId(), request.symbol(), request.quantity(), request.limitPrice(), request.sideOrBuy());
        return ResponseEntity.status(HttpStatus.CREATED).body(new PlaceOrderResponse(orderId));
    }
 

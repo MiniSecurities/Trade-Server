@@ -1,5 +1,6 @@
 package com.sangyunpark99.tradeserver.order.facade;
 
+import com.sangyunpark99.tradeserver.order.entity.OrderSide;
 import com.sangyunpark99.tradeserver.order.service.OrderService;
 import lombok.RequiredArgsConstructor;
 import org.springframework.dao.OptimisticLockingFailureException;
@@ -17,6 +18,10 @@ public class OrderFacade {
 
     public Long placeOrder(long userId, long accountId, String symbol, long quantity, BigDecimal limitPrice) {
         return orderService.placeOrder(userId, accountId, symbol, quantity, limitPrice);
+    }
+
+    public Long placeOrder(long userId, long accountId, String symbol, long quantity, BigDecimal limitPrice, OrderSide side) {
+        return orderService.placeOrder(userId, accountId, symbol, quantity, limitPrice, side);
     }
 
     public void applyFill(String fillId, long orderId, long fillQuantity, BigDecimal fillPrice){
