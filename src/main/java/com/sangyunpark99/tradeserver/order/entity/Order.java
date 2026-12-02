@@ -41,6 +41,10 @@ public class Order {
     private OrderSide side;
 
     public Order(long accountId, String symbol, long quantity, BigDecimal limitPrice) {
+        this(accountId, symbol, quantity, limitPrice, OrderSide.BUY);
+    }
+
+    public Order(long accountId, String symbol, long quantity, BigDecimal limitPrice, OrderSide side) {
         checkSymbol(symbol);
         checkQuantity(quantity);
         checkLimitPrice(limitPrice);
@@ -51,11 +55,15 @@ public class Order {
         this.limitPrice = limitPrice;
         this.filledAmount = BigDecimal.ZERO;
         this.orderStatus = OrderStatus.PENDING;
-        this.side = OrderSide.BUY;
+        this.side = side;
     }
 
     public OrderSide getSide() {
         return side == null ? OrderSide.BUY : side;
+    }
+
+    public boolean isBuy() {
+        return getSide() == OrderSide.BUY;
     }
 
     public void applyFill(long fillQuantity, BigDecimal fillPrice) {
@@ -150,8 +158,11 @@ public class Order {
         if (fillPrice == null || fillPrice.compareTo(BigDecimal.ZERO) <= 0) {
             throw new TradeException(ErrorCode.INVALID_FILL_PRICE);
         }
-        if (fillPrice.compareTo(this.limitPrice) > 0) {
+        if (isBuy() && fillPrice.compareTo(this.limitPrice) > 0) {
             throw new TradeException(ErrorCode.FILL_PRICE_EXCEEDS_LIMIT);
+        }
+        if (!isBuy() && fillPrice.compareTo(this.limitPrice) < 0) {
+            throw new TradeException(ErrorCode.FILL_PRICE_BELOW_LIMIT);
         }
     }
 
