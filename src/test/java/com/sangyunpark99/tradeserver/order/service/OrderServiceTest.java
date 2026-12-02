@@ -584,6 +584,21 @@ class OrderServiceTest {
         }
 
         @Test
+        @DisplayName("매도 체결이 오면 보유 수량과 묶인 수량이 체결 수량만큼 함께 준다")
+        void sellFillDecreasesHolding() {
+            Long accountId = createAccount("10000");
+            giveHolding(accountId, "035720", 10);
+            Long orderId = orderService.placeOrder(1L, accountId, "035720", 7, new BigDecimal("200"), OrderSide.SELL);
+
+            orderService.applyFill(fillId(), orderId, 4, new BigDecimal("200"));
+
+            Holding holding = holdingOf(accountId, "035720");
+            assertThat(holding.getQuantity()).isEqualTo(6);
+            assertThat(holding.getReservedQuantity()).isEqualTo(3);
+            assertThat(holding.getAvailableQuantity()).isEqualTo(3);
+        }
+
+        @Test
         @DisplayName("매도 체결가가 지정가보다 낮으면 FILL_PRICE_BELOW_LIMIT로 거절되고 현금은 그대로다")
         void rejectsSellFillBelowLimit() {
             Long accountId = createAccount("10000");
