@@ -50,6 +50,10 @@ public class OrderService {
 
         if (order.isBuy()) {
             account.reserve(order.getOrderAmount());
+        } else {
+            Holding holding = holdingRepository.findByAccountIdAndSymbol(accountId, symbol)
+                    .orElseThrow(() -> new TradeException(ErrorCode.INSUFFICIENT_HOLDING));
+            holding.reserve(quantity);
         }
 
         Long orderId = orderRepository.save(order).getId();
@@ -84,6 +88,9 @@ public class OrderService {
                 account.release(order.getRemainingAmount());
             }
         } else {
+            holdingRepository.findByAccountIdAndSymbol(order.getAccountId(), order.getSymbol())
+                    .orElseThrow(() -> new TradeException(ErrorCode.FILL_HOLDING_NOT_FOUND))
+                    .applySellFill(fillQuantity);
             account.deposit(fillAmount);
         }
 
@@ -99,6 +106,10 @@ public class OrderService {
 
         if (order.isBuy()) {
             account.release(order.getRemainingAmount());
+        } else {
+            holdingRepository.findByAccountIdAndSymbol(order.getAccountId(), order.getSymbol())
+                    .orElseThrow(() -> new TradeException(ErrorCode.FILL_HOLDING_NOT_FOUND))
+                    .release(order.getQuantity() - order.getFilledQuantity());
         }
     }
 

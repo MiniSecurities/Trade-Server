@@ -58,6 +58,16 @@ class OrderServiceTest {
         return accountRepository.save(new Account(1L, new BigDecimal(balance))).getId();
     }
 
+    private void giveHolding(Long accountId, String symbol, long quantity) {
+        Holding holding = new Holding(accountId, symbol);
+        holding.increase(quantity);
+        holdingRepository.save(holding);
+    }
+
+    private Holding holdingOf(Long accountId, String symbol) {
+        return holdingRepository.findByAccountIdAndSymbol(accountId, symbol).orElseThrow();
+    }
+
     private void assertTradeException(Runnable action, ErrorCode errorCode) {
         assertThatThrownBy(action::run)
                 .isInstanceOfSatisfying(TradeException.class,
@@ -519,21 +529,50 @@ class OrderServiceTest {
     class PlaceSellOrder {
 
         @Test
-        @DisplayName("매도 주문은 돈을 묶지 않고 매도로 저장된다")
-        void doesNotReserveMoney() {
+        @DisplayName("매도 주문은 돈을 묶지 않고 매도 수량만큼 보유 주식을 묶는다")
+        void reservesHoldingNotMoney() {
             Long accountId = createAccount("10000");
+            giveHolding(accountId, "035720", 10);
 
-            Long orderId = orderService.placeOrder(1L, accountId, "035720", 10, new BigDecimal("200"), OrderSide.SELL);
+            Long orderId = orderService.placeOrder(1L, accountId, "035720", 7, new BigDecimal("200"), OrderSide.SELL);
 
             Account account = accountRepository.findById(accountId).orElseThrow();
             assertThat(account.getReservedBalance()).isEqualByComparingTo("0");
             assertThat(orderRepository.findById(orderId).orElseThrow().getSide()).isEqualTo(OrderSide.SELL);
+            assertThat(holdingOf(accountId, "035720").getReservedQuantity()).isEqualTo(7);
+            assertThat(holdingOf(accountId, "035720").getAvailableQuantity()).isEqualTo(3);
+        }
+
+        @Test
+        @DisplayName("보유 주식이 없으면 INSUFFICIENT_HOLDING으로 거절되고 주문도 남지 않는다")
+        void rejectsWithoutHolding() {
+            Long accountId = createAccount("10000");
+
+            assertTradeException(() -> orderService.placeOrder(1L, accountId, "035720", 10, new BigDecimal("200"), OrderSide.SELL),
+                    ErrorCode.INSUFFICIENT_HOLDING);
+
+            assertThat(orderRepository.count()).isZero();
+        }
+
+        @Test
+        @DisplayName("매도 가능 수량보다 많이 팔면 INSUFFICIENT_HOLDING으로 거절되고 묶인 수량은 그대로다")
+        void rejectsWhenNotEnoughHolding() {
+            Long accountId = createAccount("10000");
+            giveHolding(accountId, "035720", 10);
+            orderService.placeOrder(1L, accountId, "035720", 7, new BigDecimal("200"), OrderSide.SELL);
+
+            assertTradeException(() -> orderService.placeOrder(1L, accountId, "035720", 4, new BigDecimal("200"), OrderSide.SELL),
+                    ErrorCode.INSUFFICIENT_HOLDING);
+
+            assertThat(holdingOf(accountId, "035720").getReservedQuantity()).isEqualTo(7);
+            assertThat(orderRepository.count()).isEqualTo(1);
         }
 
         @Test
         @DisplayName("매도 체결이 오면 체결 금액만큼 현금이 늘고 묶인 돈은 그대로다")
         void sellFillDepositsMoney() {
             Long accountId = createAccount("10000");
+            giveHolding(accountId, "035720", 10);
             Long orderId = orderService.placeOrder(1L, accountId, "035720", 10, new BigDecimal("200"), OrderSide.SELL);
 
             orderService.applyFill(fillId(), orderId, 4, new BigDecimal("210"));
@@ -545,9 +584,40 @@ class OrderServiceTest {
         }
 
         @Test
+        @DisplayName("매도 체결이 오면 보유 수량과 묶인 수량이 체결 수량만큼 함께 준다")
+        void sellFillDecreasesHolding() {
+            Long accountId = createAccount("10000");
+            giveHolding(accountId, "035720", 10);
+            Long orderId = orderService.placeOrder(1L, accountId, "035720", 7, new BigDecimal("200"), OrderSide.SELL);
+
+            orderService.applyFill(fillId(), orderId, 4, new BigDecimal("200"));
+
+            Holding holding = holdingOf(accountId, "035720");
+            assertThat(holding.getQuantity()).isEqualTo(6);
+            assertThat(holding.getReservedQuantity()).isEqualTo(3);
+            assertThat(holding.getAvailableQuantity()).isEqualTo(3);
+        }
+
+        @Test
+        @DisplayName("매도 주문이 거절되면 묶인 보유 주식이 풀린다")
+        void rejectReleasesHolding() {
+            Long accountId = createAccount("10000");
+            giveHolding(accountId, "035720", 10);
+            Long orderId = orderService.placeOrder(1L, accountId, "035720", 7, new BigDecimal("200"), OrderSide.SELL);
+
+            orderService.reject(orderId);
+
+            Holding holding = holdingOf(accountId, "035720");
+            assertThat(holding.getQuantity()).isEqualTo(10);
+            assertThat(holding.getReservedQuantity()).isZero();
+            assertThat(orderRepository.findById(orderId).orElseThrow().getOrderStatus()).isEqualTo(OrderStatus.REJECTED);
+        }
+
+        @Test
         @DisplayName("매도 체결가가 지정가보다 낮으면 FILL_PRICE_BELOW_LIMIT로 거절되고 현금은 그대로다")
         void rejectsSellFillBelowLimit() {
             Long accountId = createAccount("10000");
+            giveHolding(accountId, "035720", 10);
             Long orderId = orderService.placeOrder(1L, accountId, "035720", 10, new BigDecimal("200"), OrderSide.SELL);
 
             assertTradeException(() -> orderService.applyFill(fillId(), orderId, 4, new BigDecimal("199")),
