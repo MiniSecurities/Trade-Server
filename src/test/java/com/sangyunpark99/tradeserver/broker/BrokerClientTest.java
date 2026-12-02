@@ -1,5 +1,6 @@
 package com.sangyunpark99.tradeserver.broker;
 
+import com.sangyunpark99.tradeserver.order.entity.OrderSide;
 import com.sangyunpark99.tradeserver.broker.BrokerClient;
 import com.sangyunpark99.tradeserver.broker.BrokerOrderRequest;
 import com.sangyunpark99.tradeserver.broker.BrokerResult;
@@ -35,7 +36,7 @@ class BrokerClientTest {
     private MockRestServiceServer server;
     private BrokerClient client;
 
-    private final BrokerOrderRequest request = new BrokerOrderRequest(1L, "AAPL", 10L, new BigDecimal("200"));
+    private final BrokerOrderRequest request = new BrokerOrderRequest(1L, "AAPL", 10L, new BigDecimal("200"), OrderSide.BUY);
 
     @BeforeEach
     void setUp() {
