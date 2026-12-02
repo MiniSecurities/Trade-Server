@@ -8,6 +8,8 @@ import com.sangyunpark99.tradeserver.order.event.OrderPlacedEvent;
 import com.sangyunpark99.tradeserver.fill.entity.Fill;
 import com.sangyunpark99.tradeserver.fill.repository.FillRepository;
 import com.sangyunpark99.tradeserver.fill.event.FillAppliedEvent;
+import com.sangyunpark99.tradeserver.holding.entity.Holding;
+import com.sangyunpark99.tradeserver.holding.repository.HoldingRepository;
 import com.sangyunpark99.tradeserver.order.entity.Order;
 import com.sangyunpark99.tradeserver.order.entity.OrderSide;
 import com.sangyunpark99.tradeserver.order.repository.OrderRepository;
@@ -27,6 +29,7 @@ public class OrderService {
     private final AccountRepository accountRepository;
     private final OrderRepository orderRepository;
     private final FillRepository fillRepository;
+    private final HoldingRepository holdingRepository;
     private final ApplicationEventPublisher applicationEventPublisher;
 
     @Transactional
@@ -75,6 +78,7 @@ public class OrderService {
 
         if (order.isBuy()) {
             account.applyFill(fillAmount);
+            findOrCreateHolding(order.getAccountId(), order.getSymbol()).increase(fillQuantity);
 
             if(order.isCompleted() && order.getRemainingAmount().compareTo(BigDecimal.ZERO) > 0) {
                 account.release(order.getRemainingAmount());
@@ -122,4 +126,8 @@ public class OrderService {
         order.returnToPending();
     }
 
+    private Holding findOrCreateHolding(long accountId, String symbol) {
+        return holdingRepository.findByAccountIdAndSymbol(accountId, symbol)
+                .orElseGet(() -> holdingRepository.save(new Holding(accountId, symbol)));
+    }
 }
