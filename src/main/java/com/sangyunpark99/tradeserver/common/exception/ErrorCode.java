@@ -13,6 +13,8 @@ public enum ErrorCode {
     INSUFFICIENT_AVAILABLE_BALANCE(HttpStatus.CONFLICT, "주문 가능 금액이 부족합니다."),
     ACCOUNT_ALREADY_EXISTS(HttpStatus.CONFLICT, "이미 계좌가 있습니다."),
     EXCEED_RESERVED_BALANCE(HttpStatus.INTERNAL_SERVER_ERROR, "금액이 묶인 금액보다 큽니다."),
+    INSUFFICIENT_HOLDING(HttpStatus.CONFLICT, "매도 가능 수량이 부족합니다."),
+    EXCEED_RESERVED_HOLDING(HttpStatus.INTERNAL_SERVER_ERROR, "수량이 묶인 수량보다 큽니다."),
 
     INVALID_SYMBOL(HttpStatus.BAD_REQUEST, "종목이 필요합니다."),
     INVALID_QUANTITY(HttpStatus.BAD_REQUEST, "주문 수량은 0보다 커야 합니다."),
